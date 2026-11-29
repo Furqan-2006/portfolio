@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { areas } from './lib-areas';
 
 /**
  * One Markdown file per project in src/content/projects/.
@@ -26,6 +27,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     // Three short lines for readers who skim the case study.
     summary: z.object({ problem: z.string(), built: z.string(), status: z.string() }).optional(),
+    // What this project used; builds the table on the About page.
+    used: z.array(z.object({ area: z.enum(areas), note: z.string().optional() })).default([]),
     context: z.string(), // e.g. "Course project, Computer Networks, FAST NUCES"
     role: z.string(), // what you personally owned
     team: z.array(z.object({ name: z.string(), part: z.string().optional() })).default([]),

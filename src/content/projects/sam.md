@@ -9,6 +9,8 @@ summary:
   problem: "How much can /proc alone show about a running system?"
   built: "A C tool that diffs process and TCP snapshots and logs changes as JSON."
   status: "Runs. IPv4 TCP only, and no benchmarks recorded."
+used:
+  - { area: "C, C++, Linux internals", note: "/proc" }
 context: Personal project and the basis of Aegis's sensing layer
 role: Sole author
 period: { start: 2026-06 }

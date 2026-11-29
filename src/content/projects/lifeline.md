@@ -10,6 +10,9 @@ summary:
   problem: "Disasters take out towers and backhaul."
   built: "Signed, encrypted messaging that floods phone to phone."
   status: "The emulator is characterised. The full protocol evaluation is still to run."
+used:
+  - { area: "Python" }
+  - { area: "Security", note: "Ed25519, X25519, ChaCha20-Poly1305" }
 context: Course project, Computer Networks, FAST NUCES
 role: Mininet-WiFi emulator characterization, neighbour discovery, the emulation scenario planner and runner, and co-design of the protocol contracts
 team:

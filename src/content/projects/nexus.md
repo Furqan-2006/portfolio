@@ -10,6 +10,8 @@ summary:
   problem: "Direct writes let bugs and cheats break a shared world."
   built: "A deterministic C++20 core that checks every proposal."
   status: "Core and tick loop tested. No gateway, agent runtime or viewer yet."
+used:
+  - { area: "In progress", note: "C++20 core built and tested; Go is only a gateway skeleton so far, nothing shipped yet" }
 context: Long-term personal research and engineering project
 role: Architecture, specification and core implementation
 period: { start: 2026-11 }

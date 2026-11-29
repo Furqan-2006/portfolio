@@ -9,6 +9,9 @@ summary:
   problem: "Most monitoring examples parse shell output."
   built: "A C library that reads /proc, served by a Flask API with JWT."
   status: "Runs on a single Linux host. No automated tests yet."
+used:
+  - { area: "Python" }
+  - { area: "Databases", note: "SQLite" }
 context: Personal project
 role: Sole author
 period: { start: 2026-05, end: 2026-05 }

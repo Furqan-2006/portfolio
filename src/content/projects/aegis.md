@@ -10,6 +10,8 @@ summary:
   problem: "Host detection tools tend to be one black box."
   built: "A C sensing daemon and a Python rules engine with a fixed schema between them."
   status: "Runs end to end. Polling can miss very short-lived processes."
+used:
+  - { area: "C, C++, Linux internals", note: "/proc, Unix sockets" }
 context: Two-person project
 role: The sensing layer in C (daemon, monitors, event emitter, schema) and a schema compliance review of the policy engine
 team:

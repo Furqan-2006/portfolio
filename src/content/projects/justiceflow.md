@@ -10,6 +10,11 @@ summary:
   problem: "Police records should not be quietly rewritable."
   built: "A C++ daemon between the dashboard and PostgreSQL, with an audit trail."
   status: "22 end-to-end checks pass. Some C++ unit tests still fail."
+used:
+  - { area: "C, C++, Linux internals", note: "daemon, signals, shared memory" }
+  - { area: "Python", note: "dashboard and agents" }
+  - { area: "Security", note: "audit triggers, least-privilege database roles" }
+  - { area: "Databases", note: "PostgreSQL" }
 context: Multi-course semester project (databases, software design, AI, operating systems), FAST NUCES
 role: The scheduler, daemon and control-plane layer (double-fork daemon, job executor, agent process spawner), plus the November end-to-end integration, which I did with Claude as a co-author
 team:

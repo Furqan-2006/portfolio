@@ -11,6 +11,8 @@ summary:
   problem: One line on the problem
   built: One line on what you built
   status: One line on where it stands and the main limit
+used:                        # rows for the About page; areas are listed in src/lib-areas.ts
+  - { area: "Python", note: What you used it for }
 context: Course project, FAST NUCES
 role: What you personally owned
 team:
