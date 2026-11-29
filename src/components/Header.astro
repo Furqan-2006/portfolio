@@ -12,7 +12,7 @@ const contact = `mailto:${site.email}`;
 <header class="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur">
   <nav class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-8">
     <a href={url('/')} class="whitespace-nowrap font-mono text-sm tracking-wide text-text no-underline">
-      <span class="text-accent">$</span> {site.name.toLowerCase()}
+      <span class="text-accent">$</span> {site.fullName}
     </a>
     <ul class="flex gap-3 font-mono text-xs sm:gap-6 sm:text-sm">
       {links.map((l) => (
