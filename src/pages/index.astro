@@ -4,15 +4,16 @@ import ProjectCard from '../components/ProjectCard.astro';
 import StatusBadge from '../components/StatusBadge.astro';
 import { getProjects } from '../lib-projects';
 import { site } from '../site';
+import { statuses, type Status } from '../lib-status';
 import { url } from '../lib-url';
 
 const projects = await getProjects();
 const featured = projects.filter((p) => p.data.featured);
 const others = projects.filter((p) => !p.data.featured);
 const count = (st: string) => projects.filter((p) => p.data.status === st).length;
-const summary = [
-  ['running', 'running'], ['measured', 'measured'], ['design-complete', 'design complete'], ['in-progress', 'in progress'],
-].map(([k, l]) => ({ k, l, n: count(k) })).filter((x) => x.n > 0);
+const summary = (Object.keys(statuses) as Status[])
+  .map((k) => ({ k, l: statuses[k].label, n: count(k) }))
+  .filter((x) => x.n > 0);
 ---
 <Base>
   <section class="relative pt-20 pb-16 sm:pt-28">

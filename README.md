@@ -26,11 +26,13 @@ Put a number in `metrics` only if it comes from a recorded result or a count. Le
 
 ## Commands
 
+Needs Node 22.23.4 or later.
+
 ```sh
 npm install
 npm run dev        # local server
 npm run check      # content check + type check
-npm run build      # check, then build to dist/
+npm run build      # content check, then build to dist/ (no type check)
 ```
 
 Site-wide facts (name, email, links) live in `src/site.ts`.
