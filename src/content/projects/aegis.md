@@ -16,7 +16,7 @@ context: Two-person project
 role: The sensing layer in C (daemon, monitors, event emitter, schema) and a schema compliance review of the policy engine
 team:
   - { name: Faizan, part: Python policy engine and detection rules }
-period: { start: 2026-08 }
+period: { start: 2026-06 }
 metrics:
   - { value: "4", label: Event sources, note: "process, TCP connection, file integrity, privilege change" }
   - { value: "≈1.5k", label: Lines of C in the sensing layer }
@@ -24,7 +24,7 @@ metrics:
 links:
   repo: https://github.com/Furqan-2006/Aegis
   repoVisibility: public
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 ## Problem
@@ -71,4 +71,4 @@ The two halves run together end to end. Events from the daemon reach the policy 
 
 ## Limits and next steps
 
-These limits are known and written down. Exit codes are always reported as -1, the setuid flag is always false, and the source fields on a file-modified event are zeroed. Network monitoring only covers IPv4 TCP. Since the daemon polls, a process that lives for less than the poll interval can be missed. That's the price of not using eBPF. Matching sockets to the processes that own them is postponed.
+These limits are known. Exit codes are always reported as -1. The setuid flag on a process-start event is always false, so the engine's rule that links a setuid launch to a later privilege change cannot fire. Also, the source fields on a file-modified event are zeroed. Network monitoring only covers IPv4 TCP. Since the daemon polls, a process that lives for less than the poll interval can be missed. That's the price of not using eBPF. Matching sockets to the processes that own them is postponed.

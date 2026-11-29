@@ -16,12 +16,12 @@ context: Personal project
 role: Sole author
 period: { start: 2026-05, end: 2026-05 }
 metrics:
-  - { value: "16", label: REST endpoints, note: "4 auth, 8 metrics, 4 config upload" }
+  - { value: "17", label: REST endpoints, note: "4 auth, 9 metrics, 4 config upload, plus a health check" }
   - { value: "≈900", label: Lines of Python and C }
 links:
   repo: https://github.com/Furqan-2006/sysmon
   repoVisibility: public
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 ## Problem

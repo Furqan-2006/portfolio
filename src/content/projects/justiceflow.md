@@ -9,27 +9,27 @@ stack: [C++17, PostgreSQL, Python, Flask, Unix domain sockets, POSIX shared memo
 summary:
   problem: "Police records should not be quietly rewritable."
   built: "A C++ daemon between the dashboard and PostgreSQL, with an audit trail."
-  status: "22 end-to-end checks pass. Some C++ unit tests still fail."
+  status: "The demo path runs end to end. 22 end-to-end checks and 120 C++ tests pass."
 used:
   - { area: "C, C++, Linux internals", note: "daemon, signals, shared memory" }
   - { area: "Python", note: "dashboard and agents" }
   - { area: "Security", note: "audit triggers, least-privilege database roles" }
   - { area: "Databases", note: "PostgreSQL" }
 context: Multi-course semester project (databases, software design, AI, operating systems), FAST NUCES
-role: The scheduler, daemon and control-plane layer (double-fork daemon, job executor, agent process spawner), plus the November end-to-end integration, which I did with Claude as a co-author
+role: Subsystem 3, the authentication module and the scheduler control plane (job executor, agent process spawner, daemon code), plus the November end-to-end integration, which I did with Claude as a co-author
 team:
   - { name: Abdullah, part: IPC layer }
   - { name: Abu Bakar, part: threading layer }
-period: { start: 2026-04 }
+period: { start: 2026-03 }
 metrics:
   - { value: "22", label: End-to-end checks pass, note: "`make smoke`, which I re-ran on a clean machine" }
-  - { value: "103", label: C++ unit tests passing, note: "14 skipped without a test database, 3 sign-in tests failing" }
-  - { value: "≈1.0k", label: Lines in the scheduler and daemon layer, note: C++, the part this role owns }
+  - { value: "120", label: C++ tests passing, note: "Against a separate test database, run on 28 Nov 2026" }
+  - { value: "≈1.5k", label: Lines in the scheduler and process layers, note: "C++" }
   - { value: "4", label: Courses integrated, note: Databases, software design, AI, operating systems }
 links:
   repo: https://github.com/Furqan-2006/JusticeFlow
   repoVisibility: public
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 ## Problem
@@ -63,7 +63,7 @@ A request takes one path. The Flask dashboard never opens a database connection.
 
 The writes are the part I like most. A write runs as the signed-in officer inside one locked transaction. It first sets the current officer's ID, then runs a statement with bound parameters. The database's audit triggers read that ID, so the audit log records the real officer and belt number. The app's database role has no `DELETE` and can't `UPDATE` audit rows, so the application can't rewrite history even if it wants to.
 
-My part is the control plane, which turns the daemon into more than a request server. It daemonizes with a double fork and `setsid`, and it shuts down cleanly on `SIGINT` or `SIGTERM` by waiting for the signal with `sigwait()` on the main thread. A one-second ticker thread runs the standing jobs. One expires warrants whose valid-until date has passed. Another starts each of the three AI agents (crime hotspots, case priority, officer workload) with `posix_spawn`, waits for them with `waitpid`, kills them on timeout and records the result in shared memory: 0 for success, the exit code, or 124 for a timeout. The agents get their own database role and a stripped environment, so a compromised agent doesn't inherit the daemon's login.
+My part includes the control plane, which turns the daemon into more than a request server. The running daemon stays in the foreground and shuts down cleanly on `SIGINT` or `SIGTERM` by waiting for the signal with `sigwait()` on the main thread. A one-second ticker thread runs the standing jobs. One expires warrants whose valid-until date has passed. Another starts each of the three AI agents (crime hotspots, case priority, officer workload) with `posix_spawn`, waits for them with `waitpid`, kills them on timeout and records the result in shared memory: 0 for success, the exit code, or 124 for a timeout. The agents get their own database role and a stripped environment, so a compromised agent doesn't inherit the daemon's login.
 
 ## Evidence
 
@@ -82,6 +82,6 @@ We did the integration phases as pull requests with Claude as a co-author. The r
 
 ## Limits and next steps
 
-About 8,000 lines of the original subsystem code are not on the gateway's request path. That's where the course's design patterns live (Strategy, Observer, Repository, Singleton, Template Method). Some of it builds SQL by concatenation or queries tables that don't exist. It needs to be ported to the real schema with parameterised queries, or removed. The thread pool, timer and signal-handler classes aren't started by the daemon either.
+About 8,000 lines of the original subsystem code are not on the gateway's request path. That's where the course's design patterns live (Strategy, Observer, Repository, Singleton, Template Method). Some of it builds SQL by concatenation or queries tables that don't exist. It needs to be ported to the real schema with parameterised queries, or removed. The thread pool, timer and signal-handler classes aren't started by the daemon either, and neither is the double-fork daemonisation code.
 
-The C++ unit tests are the weakest part. When I ran them, `make test` finished with 103 passing, 14 skipped because there's no test database set up, and 3 sign-in tests failing. So trust the smoke test. Sessions and lockouts live in the daemon's memory and disappear on restart. The dashboard runs on Flask's development server, has no CSRF tokens and doesn't mark its cookie `Secure`. The gateway uses one thread per connection and a single serialised database connection. The seeded officers all share one development password. The old hardcoded password is still in the public git history, so treat it as exposed and change it anywhere it was used. The README's course-integration section still describes the old `SIGALRM` scheduler and thread pool, which the running system doesn't use.
+The C++ tests mostly exercise the subsystem classes and the OS layer, not the gateway path, so the smoke test is the better evidence for the running system. All 120 passed in my last install run. The daemon tries to record logins in a `sessions` table that the schema doesn't create; sign-in still works because sessions are held in memory, but the log shows an error. Sessions and lockouts live in the daemon's memory and disappear on restart. The dashboard runs on Flask's development server, has no CSRF tokens and doesn't mark its cookie `Secure`. The gateway uses one thread per connection and a single serialised database connection. The seeded officers all share one development password. The old hardcoded password is still in the public git history, so treat it as exposed and change it anywhere it was used.

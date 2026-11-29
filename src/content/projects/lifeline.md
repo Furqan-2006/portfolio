@@ -9,7 +9,7 @@ stack: [Python, Mininet-WiFi, wmediumd, Ed25519, X25519, ChaCha20-Poly1305]
 summary:
   problem: "Disasters take out towers and backhaul."
   built: "Signed, encrypted messaging that floods phone to phone."
-  status: "The emulator is characterised. The full protocol evaluation is still to run."
+  status: "All 18 evaluation runs are complete. Their analysis and the security experiments are still to be published."
 used:
   - { area: "Python" }
   - { area: "Security", note: "Ed25519, X25519, ChaCha20-Poly1305" }
@@ -18,16 +18,16 @@ role: Mininet-WiFi emulator characterization, neighbour discovery, the emulation
 team:
   - { name: Abdullah, part: ECIES crypto pipeline }
   - { name: Abu Bakar }
-period: { start: 2026-11 }
+period: { start: 2026-10 }
 metrics:
+  - { value: "18", label: Evaluation runs completed, note: "Relay and baseline, 3 loss levels, 3 seeds, 30 emulated nodes" }
   - { value: "100 m", label: Handheld radio range in emulation, note: "99.5% of frames received up to 100 m, 0% from 110 m" }
   - { value: "520 m", label: Relay-node range (r90), note: Symmetric in both directions }
   - { value: "±0.2 pp", label: Loss-injection accuracy, note: "4.92% measured for 5% configured; 15.20% for 15%" }
-  - { value: "30", label: Emulated stations pass, note: 6% CPU at 30 stations }
 links:
   repo: https://github.com/Furqan-2006/Lifeline
   repoVisibility: public
-updated: 2026-11-26
+updated: 2026-11-29
 ---
 
 ## Problem
@@ -83,10 +83,22 @@ Before building on the emulator, the team tested the emulator itself. The spike 
 | Does it scale? | 5, 15, 20 and 30 stations pass, 6% CPU at 30 |
 | Is it reproducible? | Three identical runs differ by 0.000; five start/stop cycles leak nothing |
 
+With the protocol built, we ran integration checks on the emulator with 12 nodes:
+
+| Check | Result |
+| --- | --- |
+| Signed SOS over several hops | Reached 5 hops; all 12 nodes found neighbours |
+| Encrypted text with acknowledgement | Delivered over 6 hops and acknowledged |
+| Text across a network partition | Carried over by a moving node and acknowledged |
+| Forged message | 4 bad-signature drops, no delivery |
+| Replayed message | 10 drops, no double delivery |
+
+The main evaluation is 18 runs of 900 seconds each: Relay against naive flooding at 5%, 10% and 15% loss, three seeds each, with 30 nodes of which 6 are relay-class. All 18 finished with no node errors. I haven't published the comparison yet, because the logs still have to be analysed.
+
 One result I want to be upfront about. We saw 0.5% frame loss with 16 receivers. My first guess was receive-buffer overflow at startup, so a follow-up test drained the buffers first. It drained zero packets and delivered slightly less, so that guess was wrong. The more likely cause is a race while stations join the network. We treat it as a startup effect and don't count it as range loss.
 
 ## Limits and next steps
 
-Everything here is emulated. The emulator's radio model has a hard range cutoff and no gradual fade, so the range results show how the protocol behaves under that model, not on real radios. We cut the hardware prototype from scope. Right now the scenario planner and runner exist with the first scenario, a 5% loss run. The full evaluation from the proposal is still to run: three loss levels with several seeds, against a naive-flooding baseline. I'll update this page when those results are in.
+Everything here is emulated. The emulator's radio model has a hard range cutoff and no gradual fade, so the range results show how the protocol behaves under that model, not on real radios. We cut the hardware prototype from scope. Security experiments (relays that drop traffic, and SOS floods with and without rate limits) are being run now. I'll add the delivery, latency and overhead comparison, and the security results, once they are analysed.
 
 The security scope is narrow too, by design. Lifeline defends against forged, replayed, tampered and flooding traffic. It does not defend against Sybil attackers, key compromise or someone impersonating a node at first contact.
