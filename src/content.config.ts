@@ -24,6 +24,8 @@ const projects = defineCollection({
     draft: z.boolean().default(false), // drafts are not built
     tags: z.array(z.string()).default([]),
     stack: z.array(z.string()).default([]),
+    // Three short lines for readers who skim the case study.
+    summary: z.object({ problem: z.string(), built: z.string(), status: z.string() }).optional(),
     context: z.string(), // e.g. "Course project, Computer Networks, FAST NUCES"
     role: z.string(), // what you personally owned
     team: z.array(z.object({ name: z.string(), part: z.string().optional() })).default([]),

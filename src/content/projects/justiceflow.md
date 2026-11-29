@@ -6,6 +6,10 @@ featured: false
 order: 4
 tags: [systems, databases, security, linux]
 stack: [C++17, PostgreSQL, Python, Flask, Unix domain sockets, POSIX shared memory, scikit-learn]
+summary:
+  problem: "Police records should not be quietly rewritable."
+  built: "A C++ daemon between the dashboard and PostgreSQL, with an audit trail."
+  status: "22 end-to-end checks pass. Some C++ unit tests still fail."
 context: Multi-course semester project (databases, software design, AI, operating systems), FAST NUCES
 role: The scheduler, daemon and control-plane layer (double-fork daemon, job executor, agent process spawner), plus the November end-to-end integration, which I did with Claude as a co-author
 team:

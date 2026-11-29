@@ -7,6 +7,10 @@ order: 50                    # lower numbers first
 draft: true                  # remove or set false to publish
 tags: [systems]
 stack: [C]
+summary:
+  problem: One line on the problem
+  built: One line on what you built
+  status: One line on where it stands and the main limit
 context: Course project, FAST NUCES
 role: What you personally owned
 team:

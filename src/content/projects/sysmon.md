@@ -5,6 +5,10 @@ status: running
 order: 11
 tags: [linux, systems, api]
 stack: [C, Python, Flask, ctypes, SQLAlchemy, SQLite, JWT]
+summary:
+  problem: "Most monitoring examples parse shell output."
+  built: "A C library that reads /proc, served by a Flask API with JWT."
+  status: "Runs on a single Linux host. No automated tests yet."
 context: Personal project
 role: Sole author
 period: { start: 2026-05, end: 2026-05 }

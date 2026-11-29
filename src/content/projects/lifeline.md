@@ -6,6 +6,10 @@ featured: true
 order: 1
 tags: [networking, distributed-systems, security]
 stack: [Python, Mininet-WiFi, wmediumd, Ed25519, X25519, ChaCha20-Poly1305]
+summary:
+  problem: "Disasters take out towers and backhaul."
+  built: "Signed, encrypted messaging that floods phone to phone."
+  status: "The emulator is characterised. The full protocol evaluation is still to run."
 context: Course project, Computer Networks, FAST NUCES
 role: Mininet-WiFi emulator characterization, neighbour discovery, the emulation scenario planner and runner, and co-design of the protocol contracts
 team:
@@ -28,6 +32,32 @@ updated: 2026-11-26
 In a disaster, the infrastructure people use to reach each other is usually the first thing to fail. Towers lose power and backhaul gets cut. Lifeline asks what we can still do with only the devices people already carry. Phones in radio range talk directly. Phones out of range reach each other through whoever is in between, who acts as a router. The network carries two kinds of traffic, short text messages and SOS beacons with coordinates, and aims to cover at least a kilometre.
 
 ## Design
+
+<figure class="diagram">
+<svg viewBox="0 0 760 230" role="img" aria-label="Lifeline relaying: phone A floods a message to its neighbours, relays pass it on to phone D, and D sends an acknowledgement back to A.">
+<defs><marker id="ar-life" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--color-muted)"/></marker></defs>
+<g font-family="var(--font-mono)" font-size="12" fill="var(--color-text)">
+<rect x="20" y="85" width="120" height="60" rx="8" fill="var(--color-panel)" stroke="var(--color-line)"/><text x="80" y="112" text-anchor="middle">Phone A</text><text x="80" y="130" text-anchor="middle" fill="var(--color-muted)">sender</text>
+<rect x="230" y="20" width="120" height="60" rx="8" fill="var(--color-panel)" stroke="var(--color-line)"/><text x="290" y="47" text-anchor="middle">Phone B</text><text x="290" y="65" text-anchor="middle" fill="var(--color-muted)">relay</text>
+<rect x="230" y="150" width="120" height="60" rx="8" fill="var(--color-panel)" stroke="var(--color-line)"/><text x="290" y="177" text-anchor="middle">Phone C</text><text x="290" y="195" text-anchor="middle" fill="var(--color-muted)">relay</text>
+<rect x="480" y="85" width="120" height="60" rx="8" fill="var(--color-panel)" stroke="var(--color-line)"/><text x="540" y="112" text-anchor="middle">Phone D</text><text x="540" y="130" text-anchor="middle" fill="var(--color-muted)">recipient</text>
+</g>
+<g stroke="var(--color-muted)" stroke-width="1.5" fill="none" marker-end="url(#ar-life)">
+<path d="M140 100 L228 55"/>
+<path d="M140 130 L228 175"/>
+<path d="M350 50 L478 98"/>
+<path d="M350 180 L478 132"/>
+<path d="M540 145 V224 H80 V147" stroke-dasharray="5 5"/>
+</g>
+<g font-family="var(--font-mono)" font-size="10.5" fill="var(--color-muted)">
+<text x="450" y="217" text-anchor="middle">end-to-end acknowledgement</text>
+<text x="610" y="108">A and D are</text>
+<text x="610" y="124">out of range of</text>
+<text x="610" y="140">each other</text>
+</g>
+</svg>
+<figcaption>Illustration. A message floods outward with a TTL, duplicates are dropped by ID, and A keeps it until D acknowledges. The return path is simplified.</figcaption>
+</figure>
 
 The forwarding protocol is called Relay, and it is simple on purpose. It floods messages with a TTL, drops duplicates by message ID, rate-limits each neighbour and keeps a replay window per sender. We left adaptive routing out of scope so we could measure how flooding itself behaves.
 

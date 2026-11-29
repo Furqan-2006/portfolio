@@ -1,0 +1,25 @@
+---
+import { url } from '../lib-url';
+// Illustration of Lifeline's relaying; not measured data.
+const hops = [
+  { d: 'M60 170 L170 80', n: 1 }, { d: 'M60 170 L170 260', n: 1 },
+  { d: 'M170 80 L290 170', n: 2 }, { d: 'M170 260 L290 170', n: 2 },
+];
+const nodes = [
+  { x: 60, y: 170, id: 'A' }, { x: 170, y: 80, id: 'B' }, { x: 170, y: 260, id: 'C' }, { x: 290, y: 170, id: 'D' },
+];
+---
+<a href={url('/projects/lifeline/')} class="group block rounded-xl border border-line bg-panel/80 p-4 no-underline hover:border-measured/50">
+  <svg viewBox="0 0 350 330" class="h-auto w-full" role="img" aria-label="A message from phone A reaches phone D through relay phones B and C.">
+    {nodes.map((n) => <circle cx={n.x} cy={n.y} r="68" fill="var(--color-measured)" fill-opacity="0.04" stroke="var(--color-measured)" stroke-opacity="0.18" stroke-dasharray="3 5" />)}
+    {hops.map((h) => <path d={h.d} stroke="var(--color-muted)" stroke-opacity="0.35" stroke-width="1.5" fill="none" />)}
+    {hops.map((h) => <path d={h.d} pathLength="100" class={`relay-pulse relay-hop-${h.n}`} stroke="var(--color-accent)" stroke-width="3" stroke-linecap="round" fill="none" />)}
+    {nodes.map((n) => (
+      <g>
+        <circle cx={n.x} cy={n.y} r="18" fill="var(--color-bg)" stroke="var(--color-measured)" stroke-width="1.5" />
+        <text x={n.x} y={n.y + 5} text-anchor="middle" font-family="var(--font-mono)" font-size="14" fill="var(--color-text)">{n.id}</text>
+      </g>
+    ))}
+  </svg>
+  <p class="mt-2 font-mono text-xs text-muted">Lifeline: A reaches D through other phones. <span class="text-measured">→</span></p>
+</a>

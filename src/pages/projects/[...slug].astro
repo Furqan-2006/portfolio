@@ -33,6 +33,17 @@ const updated = d.updated.toLocaleDateString('en', { day: 'numeric', month: 'sho
       <p class="mt-4 max-w-2xl text-lg text-muted">{d.pitch}</p>
     </header>
 
+    {d.summary && (
+      <dl class="mt-8 max-w-3xl space-y-3 border-l-2 border-[color:var(--tone)] pl-5">
+        {[['Problem', d.summary.problem], ['Built', d.summary.built], ['Today', d.summary.status]].map(([k, v]) => (
+          <div class="sm:flex sm:gap-4">
+            <dt class="w-20 shrink-0 pt-0.5 font-mono text-xs uppercase tracking-wider text-muted">{k}</dt>
+            <dd class="text-text">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+
     <dl class="mt-8 grid gap-x-8 gap-y-4 rounded-xl border border-line bg-panel p-5 text-sm sm:grid-cols-2">
       <div><dt class="font-mono text-xs uppercase tracking-wider text-muted">Context</dt><dd class="mt-1 text-text">{d.context}</dd></div>
       <div><dt class="font-mono text-xs uppercase tracking-wider text-muted">Period</dt><dd class="mt-1 text-text">{period}</dd></div>
@@ -68,7 +79,7 @@ const updated = d.updated.toLocaleDateString('en', { day: 'numeric', month: 'sho
       {d.links.docs && <a href={d.links.docs} class="rounded-lg border border-line px-3 py-1.5 text-muted no-underline hover:text-accent">docs ↗</a>}
     </div>
 
-    <div class="mt-10 grid gap-12 xl:grid-cols-[minmax(0,48rem)_12rem]">
+    <div class="mt-10 grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,48rem)_12rem]">
       <div class="prose"><Content /></div>
       <nav aria-label="On this page" class="hidden xl:block">
         <div class="sticky top-8 border-l border-line pl-4 text-sm">

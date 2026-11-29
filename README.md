@@ -5,7 +5,7 @@ Content-driven portfolio site built with Astro and Tailwind. Projects are Markdo
 ## Add a project
 
 1. Copy `src/content/projects/_template.md.example` to `src/content/projects/<slug>.md` (the slug becomes the URL).
-2. Fill in the front matter. The build fails with a clear message if a field is missing or invalid (schema: `src/content.config.ts`).
+2. Fill in the front matter (`summary` is optional and shows at the top of the case study). The build fails with a clear message if a field is missing or invalid (schema: `src/content.config.ts`).
 3. Write the four required sections, with exactly these headings: `## Problem`, `## Design`, `## Evidence`, `## Limits and next steps`. The build fails if one is missing (`scripts/check-content.mjs`).
 4. Run `npm run build`. Set `draft: true` to keep an unfinished project out of the site.
 
