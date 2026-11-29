@@ -37,6 +37,11 @@ npm run build      # content check, then build to dist/ (no type check)
 
 Site-wide facts (name, email, links) live in `src/site.ts`.
 
+## Résumé and link preview
+
+- Put your résumé at `public/resume.pdf`. The header, home and About links appear on the next build. The file is public once pushed.
+- `public/og.png` is the image shown when a link is shared. Its source and the command to regenerate it are in `scripts/og-image.html`.
+
 ## Deployment
 
 GitHub Actions builds and deploys to GitHub Pages on every push to `main` (`.github/workflows/deploy.yml`). The URL and base path come from the environment, and every internal link goes through `src/lib-url.ts`, so nothing is hard-coded to a path.
