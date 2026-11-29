@@ -2,7 +2,6 @@
 export const site = {
   name: 'Furqan',
   fullName: 'Muhammad Furqan Sheikh',
-  specialties: ['Systems Engineering', 'Linux Internals', 'Systems Security'],
   tagline: 'Systems engineer.|Security by design.',
   intro: 'I build low-level, security-minded systems in C, C++ and Python.',
   email: 'furqansh.2oo6@gmail.com',

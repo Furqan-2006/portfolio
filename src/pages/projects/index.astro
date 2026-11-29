@@ -2,21 +2,36 @@
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { getProjects } from '../../lib-projects';
-import { statuses } from '../../lib-status';
+import { statuses, type Status } from '../../lib-status';
 
 const projects = await getProjects();
-const tags = [...new Set(projects.flatMap((p) => p.data.tags))].sort();
-const usedStatuses = [...new Set(projects.map((p) => p.data.status))];
+// Only topics shared by two or more projects are worth a filter.
+const allTags = projects.flatMap((p) => p.data.tags);
+const tags = [...new Set(allTags)].filter((t) => allTags.indexOf(t) !== allTags.lastIndexOf(t)).sort();
+const usedStatuses = (Object.keys(statuses) as Status[]).filter((s) => projects.some((p) => p.data.status === s));
+const groups = [
+  { name: 'Status', chips: usedStatuses.map((s) => ({ filter: `status:${s}`, label: statuses[s].label })) },
+  { name: 'Topic', chips: tags.map((t) => ({ filter: `tag:${t}`, label: t })) },
+];
 ---
 <Base title="Projects" description="Systems and security projects, each labelled with what is actually built and measured.">
   <section class="pt-14">
     <h1 class="text-3xl font-semibold text-text">Projects</h1>
     <p class="mt-3 max-w-2xl text-muted">Each one is labelled with where it really stands. You can filter by status or topic.</p>
 
-    <div id="filters" class="mt-8 flex flex-wrap gap-2 font-mono text-xs">
-      <button data-filter="all" class="chip chip-on">all</button>
-      {usedStatuses.map((s) => <button data-filter={`status:${s}`} class="chip">{statuses[s].label}</button>)}
-      {tags.map((t) => <button data-filter={`tag:${t}`} class="chip">{t}</button>)}
+    <div id="filters" class="mt-8 space-y-3 font-mono text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-14 shrink-0 text-muted">Show</span>
+        <button data-filter="all" class="chip chip-on" aria-pressed="true">all</button>
+      </div>
+      {groups.map((g) => (
+        <div class="flex items-start gap-2" role="group" aria-label={g.name}>
+          <span class="w-14 shrink-0 pt-1.5 text-muted">{g.name}</span>
+          <div class="flex flex-wrap gap-2">
+            {g.chips.map((c) => <button data-filter={c.filter} class="chip" aria-pressed="false">{c.label}</button>)}
+          </div>
+        </div>
+      ))}
     </div>
 
     <div id="grid" class="mt-8 grid gap-5 md:grid-cols-2">
@@ -50,7 +65,11 @@ const usedStatuses = [...new Set(projects.map((p) => p.data.status))];
       if (ok) shown++;
     });
     empty.classList.toggle('hidden', shown > 0);
-    chips.forEach((c) => c.classList.toggle('chip-on', c.dataset.filter === filter));
+    chips.forEach((c) => {
+      const on = c.dataset.filter === filter;
+      c.classList.toggle('chip-on', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
   }
   chips.forEach((c) => c.addEventListener('click', () => apply(c.dataset.filter!)));
 </script>
