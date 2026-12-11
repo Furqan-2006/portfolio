@@ -9,7 +9,7 @@ const required = ['Problem', 'Design', 'Evidence', 'Limits and next steps'];
 let failed = false;
 
 for (const file of readdirSync(dir).filter((f) => f.endsWith('.md'))) {
-  const text = readFileSync(join(dir, file), 'utf8');
+  const text = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n');
   const fm = text.match(/^---\n([\s\S]*?)\n---/);
   if (!fm) { console.error(`${file}: missing front matter`); failed = true; continue; }
   if (/^draft:\s*true\s*$/m.test(fm[1])) continue; // drafts may be incomplete

@@ -8,11 +8,15 @@ import { site } from '../site';
 import { statuses, type Status } from '../lib-status';
 import { url } from '../lib-url';
 import { resumeHref } from '../lib-resume';
+import { getRepos } from '../lib-github';
 
 const projects = await getProjects();
 const featured = projects.filter((p) => p.data.featured);
 const others = projects.filter((p) => !p.data.featured);
 const count = (st: string) => projects.filter((p) => p.data.status === st).length;
+// Repos already covered by a case study are not repeated.
+const covered = new Set(projects.map((p) => p.data.links.repo?.toLowerCase()));
+const repos = (await getRepos()).filter((r) => !covered.has(r.url.toLowerCase())).slice(0, 12);
 const summary = (Object.keys(statuses) as Status[])
   .map((k) => ({ k, l: statuses[k].label, n: count(k) }))
   .filter((x) => x.n > 0);
@@ -62,6 +66,27 @@ const summary = (Object.keys(statuses) as Status[])
                 <span class="block text-sm text-muted">{p.data.pitch}</span>
               </span>
               <span class="order-first shrink-0 pt-0.5 sm:order-none"><StatusBadge status={p.data.status} /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {repos.length > 0 && (
+    <section class="mt-16">
+      <h2 class="mb-6 font-mono text-xs uppercase tracking-[0.15em] text-muted">On GitHub</h2>
+      <ul class="divide-y divide-line rounded-xl border border-line bg-panel">
+        {repos.map((r) => (
+          <li>
+            <a href={r.url} class="flex flex-col items-start gap-1 px-5 py-4 no-underline hover:bg-white/[0.03] sm:flex-row sm:justify-between sm:gap-4">
+              <span class="flex-1">
+                <span class="block font-medium text-text">{r.name}</span>
+                {r.description && <span class="block text-sm text-muted">{r.description}</span>}
+              </span>
+              <span class="shrink-0 pt-0.5 font-mono text-xs text-muted">
+                {[r.language, r.stars > 0 ? `★ ${r.stars}` : null, r.pushedAt.toISOString().slice(0, 7)].filter(Boolean).join(' · ')} ↗
+              </span>
             </a>
           </li>
         ))}
