@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 5 * * *' # daily, picks up new or changed GitHub repos
   workflow_dispatch:
 
 permissions:
@@ -24,9 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
+      - run: npx astro check
       - run: npm run build
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           SITE_URL: https://furqan-2006.github.io
           BASE_PATH: /portfolio
       - run: npm run check:links
