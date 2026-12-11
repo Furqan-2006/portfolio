@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import { getProjects } from '../../lib-projects';
 import { url } from '../../lib-url';
+import { getRepoLive } from '../../lib-github';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -12,6 +13,8 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const d = project.data;
+const live = d.links.repoVisibility === 'public' ? await getRepoLive(d.links.repo) : null;
+const month = (dt: Date) => dt.toLocaleDateString('en', { month: 'short', year: 'numeric' });
 const { Content, headings } = await render(project);
 const toc = headings.filter((h) => h.depth === 2);
 const fmt = (s: string) => {
@@ -78,6 +81,15 @@ const updated = d.updated.toLocaleDateString('en', { day: 'numeric', month: 'sho
       )}
       {d.links.docs && <a href={d.links.docs} class="rounded-lg border border-line px-3 py-1.5 text-muted no-underline hover:text-accent">docs ↗</a>}
     </div>
+
+    {live && (
+      <p class="mt-4 font-mono text-xs text-muted" title="Pulled from GitHub when the site was last built">
+        <span class="text-text">GitHub</span>
+        {[live.language, live.stars > 0 ? `★ ${live.stars}` : null, `pushed ${month(live.pushedAt)}`].filter(Boolean).map((t) => <span> · {t}</span>)}
+        {live.release && <span> · <a href={live.release.url} class="no-underline hover:text-accent">{live.release.tag}</a> ({month(live.release.date)})</span>}
+        {live.topics.length > 0 && <span class="block mt-1">{live.topics.join(' · ')}</span>}
+      </p>
+    )}
 
     <div class="mt-10 grid grid-cols-1 gap-12 xl:grid-cols-[minmax(0,48rem)_12rem]">
       <div class="prose"><Content /></div>
