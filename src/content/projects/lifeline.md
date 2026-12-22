@@ -9,7 +9,7 @@ stack: [Python, Mininet-WiFi, wmediumd, Ed25519, X25519, ChaCha20-Poly1305]
 summary:
   problem: "Disasters take out towers and backhaul."
   built: "Signed, encrypted messaging that floods phone to phone."
-  status: "All 18 evaluation runs are complete. Their analysis and the security experiments are still to be published."
+  status: "Finished. Every text arrived in all 18 evaluation runs, though plain flooding was faster. Emulated only, no real radios."
 used:
   - { area: "Python" }
   - { area: "Security", note: "Ed25519, X25519, ChaCha20-Poly1305" }
@@ -18,16 +18,17 @@ role: Mininet-WiFi emulator characterization, neighbour discovery, the emulation
 team:
   - { name: Abdullah, part: ECIES crypto pipeline }
   - { name: Abu Bakar }
-period: { start: 2026-10 }
+period: { start: 2026-10, end: 2026-12 }
 metrics:
-  - { value: "18", label: Evaluation runs completed, note: "Relay and baseline, 3 loss levels, 3 seeds, 30 emulated nodes" }
+  - { value: "100%", label: Texts acknowledged in the evaluation, note: "18 runs: Relay and baseline, 3 loss levels, 3 seeds, 30 emulated nodes" }
+  - { value: "26 → 0.25", label: Nodes reached by a flooded SOS beacon, note: "Rate limits off, then on; mean of 3 seeds, 29 possible" }
   - { value: "100 m", label: Handheld radio range in emulation, note: "99.5% of frames received up to 100 m, 0% from 110 m" }
   - { value: "520 m", label: Relay-node range (r90), note: Symmetric in both directions }
   - { value: "±0.2 pp", label: Loss-injection accuracy, note: "4.92% measured for 5% configured; 15.20% for 15%" }
 links:
   repo: https://github.com/Furqan-2006/Lifeline
   repoVisibility: public
-updated: 2026-11-29
+updated: 2026-12-22
 ---
 
 ## Problem
@@ -93,12 +94,32 @@ With the protocol built, we ran integration checks on the emulator with 12 nodes
 | Forged message | 4 bad-signature drops, no delivery |
 | Replayed message | 10 drops, no double delivery |
 
-The main evaluation is 18 runs of 900 seconds each: Relay against naive flooding at 5%, 10% and 15% loss, three seeds each, with 30 nodes of which 6 are relay-class. All 18 finished with no node errors. I haven't published the comparison yet, because the logs still have to be analysed.
+The main evaluation is 18 runs of 900 seconds each: Relay against plain flooding at 5%, 10% and 15% loss, three seeds each, with 30 nodes of which 6 are relay-class. Each run sent 30 texts. Every text was acknowledged in every run, by both variants, so the difference is in speed and cost:
+
+| Loss | Variant | Median latency | 95th percentile | Transmissions per text | Mean SOS reach (of 29) |
+| --- | --- | --- | --- | --- | --- |
+| 5% | Relay | 0.15 s | 24.1 s | 827 | 27.2 |
+| 5% | Flooding | 0.09 s | 21.9 s | 831 | 28.5 |
+| 10% | Relay | 0.18 s | 27.3 s | 840 | 26.7 |
+| 10% | Flooding | 0.09 s | 20.9 s | 842 | 28.3 |
+| 15% | Relay | 0.18 s | 28.0 s | 857 | 26.3 |
+| 15% | Flooding | 0.10 s | 26.0 s | 852 | 27.8 |
+
+Relay did not beat plain flooding here. It was slower at every loss level, reached slightly fewer nodes with each SOS and saved almost no transmissions. What its rate limits buy shows up under attack. These runs use 10% loss and three seeds:
+
+| Run | Texts acknowledged | 95th percentile latency | Flooded beacon reach (of 29) | Total transmissions |
+| --- | --- | --- | --- | --- |
+| No attack | 100% | 27 s | none | 25,200 |
+| 3 of 30 nodes never forward | 96.7% | 192 s | none | 24,000 |
+| SOS flood, rate limits on | 100% | 27 s | 0.25 | 36,600 |
+| SOS flood, rate limits off | 100% | 36 s | 26.0 | 205,000 |
+
+The flood never cost a text, even with the limits off, so what the limits save is airtime and load. The nodes that refused to forward did more harm, and nearly all of it came from one seed, where three texts never arrived.
 
 One result I want to be upfront about. We saw 0.5% frame loss with 16 receivers. My first guess was receive-buffer overflow at startup, so a follow-up test drained the buffers first. It drained zero packets and delivered slightly less, so that guess was wrong. The more likely cause is a race while stations join the network. We treat it as a startup effect and don't count it as range loss.
 
 ## Limits and next steps
 
-Everything here is emulated. The emulator's radio model has a hard range cutoff and no gradual fade, so the range results show how the protocol behaves under that model, not on real radios. We cut the hardware prototype from scope. Security experiments (relays that drop traffic, and SOS floods with and without rate limits) are being run now. I'll add the delivery, latency and overhead comparison, and the security results, once they are analysed.
+Everything here is emulated. The emulator's radio model has a hard range cutoff and no gradual fade, so the range results show how the protocol behaves under that model, not on real radios. We cut the hardware prototype from scope. The evaluation is one kind of workload with three seeds per condition, so I read small differences with care.
 
-The security scope is narrow too, by design. Lifeline defends against forged, replayed, tampered and flooding traffic. It does not defend against Sybil attackers, key compromise or someone impersonating a node at first contact.
+The security scope is narrow too, by design. Lifeline defends against forged, replayed and tampered messages, and against an SOS flood from one identity. Nothing detects a node that refuses to forward. It does not defend against Sybil attackers, key compromise or someone impersonating a node at first contact.

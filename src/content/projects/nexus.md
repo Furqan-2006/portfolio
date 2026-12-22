@@ -17,12 +17,12 @@ role: Architecture, specification and core implementation
 period: { start: 2026-04 }
 metrics:
   - { value: "468", label: C++ tests passing, note: "Release build, from a recorded run on 28 Nov 2026" }
-  - { value: "29 / 30", label: Work packages merged, note: Of the prototype development plan }
+  - { value: "30 / 30", label: Work packages merged, note: Of the prototype development plan }
   - { value: "≈31k", label: Lines of C++, note: "About 17k of core, runtime and tools, about 14k of tests" }
   - { value: "25", label: Architecture decision records, note: Design decisions written and reviewed before coding }
 links:
   repoVisibility: private
-updated: 2026-11-29
+updated: 2026-12-22
 ---
 
 ## Problem
@@ -85,4 +85,4 @@ The agents are scripted. Learning agents, the point of the research side, are no
 
 The prototype gate is assessed but not signed off. In a 1,000,000-tick soak on a two-core virtual machine, p99.9 was 3.3 ms but one tick took 213 ms, so the rule that every tick meets its deadline was not met. Identical results on two different machines are not verified. CI has not run the last work packages because the free minutes ran out, so these results come from runs of the script, not from CI. Nobody else has yet built it from the README.
 
-A person cannot yet create a new avatar on joining; the world provides one to claim. The last work package, a demo package, is not in the main branch yet. The source is private.
+A person cannot yet create a new avatar on joining; the world provides one to claim. The source is private.

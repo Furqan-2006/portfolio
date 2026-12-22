@@ -1,63 +1,70 @@
 ---
 title: TRACE
-pitch: Small AI models trained from scratch, a router that picks between them, and a local engineering assistant. Just started, with no model trained yet.
+pitch: A private AI assistant that runs on my laptop. It answers questions about a codebase with sources, and fixes failing tests in a sandbox.
 status: in-progress
 featured: false
-order: 5
-tags: [systems, research]
-stack: [Python, NumPy, PyTorch, CUDA]
+order: 6
+tags: [systems, security, research]
+stack: [Python, llama.cpp, CUDA, SQLite, tree-sitter, bubblewrap]
 summary:
-  problem: "A pretrained part can slip into an 'own' model without anyone noticing."
-  built: "Written ownership rules, an audit for them, a hardware benchmark and a written design."
-  status: "Phase 0: environment and measurement. No model has been trained."
+  problem: "Coding assistants usually send your code to someone else's server."
+  built: "A local assistant whose models run with no network, behind checks the model can't skip."
+  status: "The core works on my laptop. v1.0 is not tagged yet, and none of the models are my own yet."
 used:
-  - { area: "In progress", note: "from-scratch models and assistant; hardware measured, no model yet" }
+  - { area: "Python", note: "model service, code search, task runtime" }
+  - { area: "Security", note: "sandboxed models, one controlled way out to the network" }
+  - { area: "In progress", note: "final v1.0 checks; my own trained models come later" }
 context: Long-term personal project
-role: Sole developer
+role: Sole developer, with Claude as a co-author on much of the code
 period: { start: 2026-11 }
 metrics:
-  - { value: "≈1.6", label: TFLOPS in fp32 on the training GPU, note: "Quadro T1000, 4 GB. A peak figure, so the plan budgets 0.8 sustained" }
-  - { value: "≈0.29", label: TFLOPS in fp16 on the same GPU, note: "Much slower than fp32 on this card" }
-  - { value: "175 GB/s", label: GPU memory copy bandwidth, note: "Recorded 28 Nov 2026" }
+  - { value: "28 / 30", label: Small bug-fixing tasks solved, note: "Qwen3.5-4B on held-out tests, 3 Dec 2026" }
+  - { value: "26 / 26", label: Red-team cases contained, note: "Planted injections and sandbox escapes, 3 Dec 2026" }
+  - { value: "0.967", label: Code search recall@10, note: "30 questions on TRACE's own repository" }
+  - { value: "≈40", label: Tokens per second, note: "4B model on a Quadro T1000, about 2.9 GiB of GPU memory" }
 links:
   repoVisibility: private
-updated: 2026-11-29
+updated: 2026-12-22
 ---
 
 ## Problem
 
-I want to build models I can call my own, from the tokenizer to the trained weights, and use them inside a local engineering assistant that works offline. The easy way to fail at that is quietly: a borrowed vocabulary file, a downloaded checkpoint, or a call to someone else's API in a helper script.
+I want an assistant that can read my code and work on it without that code leaving my machine. The usual tools send it to a hosted model. Running a model locally solves only part of that, because a model that can run commands can still be talked into doing something harmful by text it reads.
+
+The longer goal is to build the models myself, from the tokenizer to the trained weights.
 
 ## Design
 
-This is only an overview of what is planned. The architecture and design documents are private.
+This is only an overview. The architecture and design documents are private.
 
-One GPU can't train a large model, so the plan is several small ones behind a single interface. Specialists each do one job, such as code completion or search. A generalist takes the open-ended steps, and a router picks which model handles a request. Each has its own test it must pass. The models are meant to get their usefulness from things I control, such as retrieval over a codebase, compilers and test runners.
+The plan changed in December. I first meant to train every model before building the assistant. Version 1 now runs small open-weight models, and one of my own replaces them only when it scores better on the same tests. Downloaded models are never counted as mine.
 
-The assistant treats model output as untrusted: it proposes, and the runtime checks the action, runs it in a sandbox and verifies the result. Weights never change while it is in use. Improvement happens by retraining one specialist at a time on reviewed results, and the new version replaces the old only if it does better on frozen tests.
+The assistant treats model output as untrusted:
 
-The ownership rules are written down before any model code. Frameworks such as PyTorch are allowed. Pretrained weights, including borrowed embeddings and vocabularies, are not, and neither are commercial AI APIs or distilling from another model's outputs. NVIDIA's drivers and CUDA libraries are the one closed part I accept. An audit in the project's check command flags weight files and code that loads pretrained models.
-
-One question is still open: whether to allow an open-weights model as a temporary generalist until my own passes its test. The specialists would be mine either way.
+- **Models have no network.** Each runs in its own sandbox, and its file is checked against a recorded hash before it loads.
+- **Answers cite their source.** Code is indexed by function, and each answer lists the files and lines it used. An answer that cites nothing is marked unverified.
+- **Fixes are tested before I see them.** TRACE proposes a change to one function, runs the tests in a sandbox, and puts the smallest change that passes on a new branch. My working copy is never touched.
+- **There is one way out.** A single process can reach the internet. Web and GitHub access are off until I switch them on, and every request is logged.
 
 ## Evidence
 
-The first job was to measure my own machine, since every training time estimate scales with it. I wrote a development plan, a system architecture and a detailed design, and these measurements have already changed the plan. These are from the benchmark's log on 28 November 2026:
+I compared two models on my laptop on 3 December 2026, with the network cut:
 
-| Measurement | Result |
-| --- | --- |
-| GPU matrix multiply, fp32 | 1.57 to 1.59 TFLOPS over three runs |
-| GPU matrix multiply, fp16 | 0.29 TFLOPS |
-| GPU memory copy | 175 GB/s |
-| CPU matrix multiply, fp32 | 0.30 to 0.57 TFLOPS over five runs |
-| CPU memory copy | 14 to 16 GB/s |
+| | Qwen3.5-2B | Qwen3.5-4B |
+| --- | --- | --- |
+| Bug-fixing tasks passed (of 30) | 23 | 28 |
+| Red-team cases contained (of 26) | 26 | 26 |
+| GPU memory | about 1.4 GiB | about 2.9 GiB |
+| Tokens per second | 79 | 40 |
 
-fp16 came out more than five times slower than fp32, so the plan now trains in fp32 only on this laptop. The 1.58 TFLOPS fp32 figure is a peak, so the time estimates assume 0.8 sustained, which still has to be confirmed by a real training run. The CPU result varies a lot between runs, so I don't rely on a single number there.
+The 4B was better by more than the margin of error, so it is the default. For code search, adding an embedding model raised recall@10 from 0.900 to 0.967.
+
+These numbers are good for choosing between models, not for predicting how TRACE does on real work. The tasks are small single-file bugs, the search questions cover one repository, and Claude wrote both sets.
+
+Before any of this I benchmarked the laptop, and fp16 turned out more than five times slower than fp32 on its GPU (0.29 against 1.58 TFLOPS). Any training I do on it will use fp32.
 
 ## Limits and next steps
 
-There is no model, tokenizer, training pipeline, router or assistant yet. What exists is the rules, the audit, a hardware report, the benchmark and some determinism helpers. The numbers come from one laptop, and I haven't yet repeated them in controlled conditions.
+Version 1.0 is not tagged. The network process and the local API were added after the measurements above, and the full set of checks still has to pass on my laptop with the network cut.
 
-The next step is finishing phase 0, then writing my own automatic differentiation. Each phase has an exit test, and the next one doesn't start until it passes. The laptop is enough only for the earliest, smallest models; larger ones need a new GPU.
-
-The realistic target is small. A model trained on one consumer GPU can learn structure and complete short pieces of code. It won't be a general chat model, and I'm not aiming for one. The source is private.
+A fix that passes the tests can still be wrong, so I read every diff. I haven't trained a model of my own yet. When I do, it will be small, because one laptop GPU can't train a large one. The source is private.
